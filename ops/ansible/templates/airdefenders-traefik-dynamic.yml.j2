@@ -47,7 +47,28 @@ http:
           # one consent grant per visitor — which is what makes this surface
           # visible to microscope. The mesh-only middleware above stays as
           # defence in depth.
+{% if airdefenders_oauth2_proxy_listener_mtls | default(false) | bool %}
+          # The door's mutual-TLS listener (airdefenders_oauth2_proxy_listener_mtls,
+          # the same switch authenticated-doors.yml passes to the door).
+          - url: "https://oauth2-proxy-airdefenders:4443"
+{% else %}
           - url: "http://oauth2-proxy-airdefenders:4180"
+{% endif %}
 {% else %}
           - url: "http://airdefenders:{{ airdefenders_container_port }}"
+{% endif %}
+{% if (airdefenders_oauth2_proxy_enabled | default(false) | bool) and (airdefenders_oauth2_proxy_listener_mtls | default(false) | bool) %}
+        serversTransport: spiffe-oauth2-proxy-airdefenders
+{% endif %}
+{% if (airdefenders_oauth2_proxy_enabled | default(false) | bool) and (airdefenders_oauth2_proxy_listener_mtls | default(false) | bool) %}
+
+  # Traefik reaches the door over mutual TLS (ADR 1302 decision 2): it presents
+  # its own SVID, spiffe://<trust domain>/traefik, and accepts only the door's,
+  # spiffe://<trust domain>/oauth2-proxy-airdefenders. Defined here, beside the
+  # route that names it, so the two always render together.
+  serversTransports:
+    spiffe-oauth2-proxy-airdefenders:
+      spiffe:
+        ids:
+          - "spiffe://{{ spire_trust_domain | default(site_id ~ '.' ~ site_dns_zone) }}/oauth2-proxy-airdefenders"
 {% endif %}

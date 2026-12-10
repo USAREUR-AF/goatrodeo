@@ -104,6 +104,10 @@ airdefenders_zenoh_sidecar_rust_log: "rest_pub_bridge=info"
 # somewhere, and `door: mesh-only` only while it is off everywhere —
 # ops/ci/check-group-permissions-parity.sh fails the build either way round.
 airdefenders_oauth2_proxy_enabled: false
+# With the door on, Traefik reaches it on its mutual-TLS listener, 4443, in
+# place of 4180 (ADR 1302 decision 2). Off by default; the goatnet sets it with
+# the same name authenticated-doors.yml passes to the door, door first.
+airdefenders_oauth2_proxy_listener_mtls: false
 airdefenders_oauth2_proxy_allowed_groups: ""
 # Env-sourced; see docs/operations/local-secrets-pattern.md.
 airdefenders_oauth2_proxy_client_secret: ""
