@@ -143,6 +143,37 @@
         mode: "0644"
       notify: Restart airdefenders
 
+    # airdefenders_oauth2_proxy_listener_mtls moves the route from the door's
+    # 4180 to its mutual-TLS listener on 4443. That works only when Traefik has
+    # its own SVID (traefik_backend_mtls, goatcore's traefik-acme) and the
+    # running door already serves 4443 (goatcore authenticated-doors.yml with the
+    # same switch, run first). Off again: this playbook first, back to 4180,
+    # which stayed up; then authenticated-doors.yml.
+    - name: Read whether the door serves the mutual-TLS listener
+      ansible.builtin.command:
+        argv: [docker, inspect, -f, "{% raw %}{{range .Config.Env}}{{println .}}{{end}}{% endraw %}", oauth2-proxy-airdefenders]
+      register: airdefenders_door_env
+      changed_when: false
+      failed_when: false
+      when:
+        - airdefenders_traefik_provider == 'file'
+        - airdefenders_oauth2_proxy_enabled | bool
+        - airdefenders_oauth2_proxy_listener_mtls | bool
+
+    - name: Refuse to route to a 4443 the door or Traefik cannot serve
+      ansible.builtin.assert:
+        that:
+          - traefik_backend_mtls | default(false) | bool
+          - "'OAUTH2_PROXY_HTTPS_ADDRESS=0.0.0.0:4443' in airdefenders_door_env.stdout_lines"
+        fail_msg: >-
+          REFUSING: airdefenders_oauth2_proxy_listener_mtls is true, but
+          {{ 'traefik_backend_mtls is off, so Traefik has no SVID to present'
+             if not (traefik_backend_mtls | default(false) | bool) else
+             'no running oauth2-proxy-airdefenders serves 4443' }}.
+          Turn traefik_backend_mtls on (goatcore traefik-acme) and run
+          authenticated-doors.yml with the same switch first.
+      when: airdefenders_door_env is not skipped
+
     - name: Write Traefik dynamic config (file provider)
       ansible.builtin.template:
         src: templates/airdefenders-traefik-dynamic.yml.j2
