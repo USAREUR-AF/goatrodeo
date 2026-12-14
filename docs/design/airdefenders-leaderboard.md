@@ -114,7 +114,8 @@ If the board ever needed to be trustworthy, the path is either (a) sign each sub
 | `airdefenders_top_score` | gauge | Current max score |
 | `airdefenders_sse_clients` | gauge | Active live-stream subscribers |
 
-Smoketest ([ops/smoketest/services.yaml](../../ops/smoketest/services.yaml)) probes `/`, `/health`, and `/api/scores?period=all`. Status page ([ops/status/check.sh](../../ops/status/check.sh)) auto-discovers `/health` from the `health_path` field in `services.yaml`.
+The [Air Defenders entry in the goatcore smoke tests](https://github.com/USAREUR-AF/goatcore/blob/main/ops/smoketest/services.yaml)
+checks `/`, `/health` and `/api/scores?period=all`. The health check expects HTTP 200 and `ok` in the response.
 
 ## File layout
 
@@ -153,13 +154,11 @@ The current SQLite backend is a **precursor**. Planned migration is to the Zenoh
 - **Per-player tactical profile + population comparison** via a nightly batch analytics job.
 - **Migration tooling.** Pre-fabric SQLite scores replay into the fabric via a one-shot migrator so no data is lost. During transition the Go server dual-writes to SQLite + fabric; read path switches at the end of Step 9C.
 
-Platform design docs landing alongside the migration (applicable to every future fabric app):
+The migration plan calls this stage Step 9. The platform decisions and design live in goatcore.
 
-- [`event-telemetry-schema.md`](event-telemetry-schema.md) — keyexpr hierarchy, envelope, NTP attestation, Go + JS client modules
-- [`fabric-stateful-consumers.md`](fabric-stateful-consumers.md) — correlation + session timeout + DLQ + history replay for the Pk computation
-- [`fabric-schema-evolution.md`](fabric-schema-evolution.md) — schema registry + validator + CI enforcement + migration tools
-
-Implementation sequence + gates: [`zenoh-implementation.md §Step 9`](../project/zenoh-implementation.md#step-9--second-app-dogfood-air-defenders-telemetry--platform-patterns-post-gate).
+- [Event telemetry schema (ADR 0507)](https://github.com/USAREUR-AF/goatcore/blob/main/docs/adr/0507-event-telemetry-schema.md) defines event keys and the envelope.
+- [Stateful consumers](https://github.com/USAREUR-AF/goatcore/blob/main/docs/design/fabric-stateful-consumers.md) covers correlation, timeouts and replay.
+- [Schema evolution (ADR 0506)](https://github.com/USAREUR-AF/goatcore/blob/main/docs/adr/0506-fabric-schema-evolution.md) defines the compatibility rules.
 
 ## Interim-only ideas (superseded by fabric migration)
 
