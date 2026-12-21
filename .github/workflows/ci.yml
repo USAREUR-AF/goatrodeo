@@ -44,3 +44,8 @@ jobs:
           for p in airdefenders.yml airdefenders-deploy.yml; do
             ANSIBLE_ROLES_PATH="roles:$GITHUB_WORKSPACE/_goatcore/ops/ansible/roles" ansible-playbook --syntax-check -i localhost, -e airdefenders_host_group=all "$p"
           done
+      - name: route render tests
+        run: |
+          python3 -m venv "$RUNNER_TEMP/v"
+          "$RUNNER_TEMP/v/bin/pip" install -q 'jinja2==3.1.6' 'pyyaml==6.0.2'
+          "$RUNNER_TEMP/v/bin/python" ops/ansible/tests/test_airdefenders_route_listener_render.py
