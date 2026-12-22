@@ -137,7 +137,7 @@ form: on the slot-pool goatnets the publisher carries no vendor tag, so
 Publish freshness and schema conformance for the airdefenders topics.
 
 Deep-link parameters follow
-[`zenoh-surface-deep-links.md`](../design/zenoh-surface-deep-links.md). The
+[`zenoh-surface-deep-links.md`](https://github.com/USAREUR-AF/goatcore/blob/main/docs/design/zenoh-surface-deep-links.md). The
 surfaces sit behind the same kind of authenticated door as the game, so the
 first one you open may bounce through a silent login redirect.
 
@@ -175,7 +175,7 @@ server cannot tell a bot from a person. Who may open it is decided by the
 game from the door's forwarded identity
 ([`demo_auth.go`](../../ops/serve/airdefenders/demo_auth.go)). Detail:
 [`airdefenders-multiplayer.md`](../design/airdefenders-multiplayer.md)
-§"Zenoh mapping" + [`zenoh-rest-pub-bridge.md`](../design/zenoh-rest-pub-bridge.md).
+§"Zenoh mapping" + [`zenoh-rest-pub-bridge.md`](https://github.com/USAREUR-AF/goatcore/blob/main/docs/design/zenoh-rest-pub-bridge.md).
 
 ## Performance: the lag is the link
 
@@ -203,7 +203,7 @@ rather than the frames.
 
 Only needed if the game is down, on a stale image, or a group_var changed.
 From a checkout whose `airdefenders_image` pin is current, with the goatnet
-reachable ([env doors](../design/env-doors.md) for a goatnet your laptop is
+reachable ([env doors](https://github.com/USAREUR-AF/goatcore/blob/main/docs/design/env-doors.md) for a goatnet your laptop is
 not meshed to):
 
 ```bash
